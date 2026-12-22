@@ -1,0 +1,117 @@
+{
+  "status": "HUMAN_REVIEW_REQUIRED",
+  "executed": false,
+  "options": [
+    "approve proposal",
+    "reject",
+    "request evidence"
+  ],
+  "diagnosis": {
+    "node": "N3",
+    "domain": "schema",
+    "score": 7,
+    "chain": [
+      "N3",
+      "N1",
+      "N0"
+    ],
+    "citations": [
+      "E5",
+      "E6",
+      "E1",
+      "E0"
+    ],
+    "counterevidence": [],
+    "corroboration": [
+      "E6",
+      "E7"
+    ]
+  },
+  "confidence": "high",
+  "missing": [],
+  "evidence": [
+    {
+      "id": "E2",
+      "time": 102,
+      "node": "N2",
+      "kind": "change",
+      "domain": "quota",
+      "source": "audit"
+    },
+    {
+      "id": "E5",
+      "time": 105,
+      "node": "N3",
+      "kind": "change",
+      "domain": "schema",
+      "source": "audit"
+    },
+    {
+      "id": "E6",
+      "time": 108,
+      "node": "N3",
+      "kind": "rejection",
+      "domain": "schema",
+      "source": "log"
+    },
+    {
+      "id": "E3",
+      "time": 109,
+      "node": "N2",
+      "kind": "error",
+      "domain": "quota",
+      "source": "log"
+    },
+    {
+      "id": "E7",
+      "time": 109,
+      "node": "N3",
+      "kind": "error",
+      "domain": "schema",
+      "source": "test"
+    },
+    {
+      "id": "E4",
+      "time": 110,
+      "node": "N2",
+      "kind": "healthy",
+      "domain": "quota",
+      "source": "test"
+    },
+    {
+      "id": "E1",
+      "time": 115,
+      "node": "N1",
+      "kind": "error",
+      "domain": "dependency",
+      "source": "metric"
+    },
+    {
+      "id": "E0",
+      "time": 118,
+      "node": "N0",
+      "kind": "timeout",
+      "domain": "dependency",
+      "source": "log"
+    }
+  ],
+  "usage": {
+    "model": "TRACE symbolic search 1.0",
+    "tokens": 0,
+    "tool_calls": 4,
+    "budget": 32,
+    "external_services": [],
+    "seed": null,
+    "prompts": []
+  },
+  "proposal": "Compare the producer contract with the last accepted version and stage a compatible field mapping.",
+  "scope": [
+    "N3",
+    "N1",
+    "N0"
+  ],
+  "risk": "A revert could invalidate newer consumers. Replay may duplicate records.",
+  "impact": "Potential recovery along the cited path. Downstream freshness may lag during replay.",
+  "validation": "Replay a sanitized affected batch in isolation. Require unique keys, matching contract and throughput within 15.0 of 100.",
+  "rollback": "Stop replay on mismatch, restore the prior mapping and checkpoint in staging, then reconcile record IDs before any production decision."
+}
