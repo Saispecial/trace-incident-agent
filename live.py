@@ -21,7 +21,7 @@ def snapshot(path, target):
             parents.setdefault(child,[]).append(parent)
             parents.setdefault(parent,[])
         events = db.execute("SELECT minute,node,kind,domain,source FROM events WHERE minute BETWEEN ? AND ? ORDER BY minute,rowid",(now-60,now)).fetchall()
-        return dict(target=target,time=now,value=value,history=[v for _,v in samples[1:]],parents=parents,events=events)
+        return dict(target=target,time=now,value=value,history=[v for _,v in samples[:0:-1]],parents=parents,events=events)
 
 
 if __name__ == "__main__":

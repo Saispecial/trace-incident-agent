@@ -51,3 +51,21 @@ class Replay(unittest.TestCase):
     def test_cycle(self):
         self.data["parents"]["feed"] = ["board"]
         self.assertEqual(len(investigate(self.data)["investigation"]),4)
+
+    def test_scheduled_dip(self):
+        self.data["history"] = [37,100,100]*10
+        result = investigate(self.data)
+        self.assertEqual(result["signal"]["period"],3)
+        self.assertEqual(result["usage"]["tool_calls"],0)
+
+    def test_missed_peak(self):
+        self.data["history"] = [100,100,37]*10
+        self.assertEqual(investigate(self.data)["root"]["node"],"N3")
+
+    def test_periods(self):
+        for period in range(2,13):
+            self.data["history"] = ([37]+[100]*(period-1))*8
+            self.assertEqual(investigate(self.data)["outcome"],"false alarm")
+            self.data["value"] = 0
+            self.assertEqual(investigate(self.data)["outcome"],"incident")
+            self.data["value"] = 37

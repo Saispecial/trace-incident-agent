@@ -15,7 +15,8 @@ button{cursor:pointer;font-weight:700;margin:6px 4px 12px 0}button:first-child{b
 </style><small>TRACE &nbsp; / &nbsp; LEVEL 01 &nbsp; / &nbsp; SYNTHETIC REPLAY</small>
 <h1>Why did throughput fall?</h1><p>Change the observations or edit the snapshot. Each run starts with an empty evidence list.</p>
 <div><button onclick="run()">Investigate</button><button onclick="loadCase(1)">Remove feed evidence</button>
-<button onclick="loadCase(2)">Normal traffic</button><button onclick="loadCase(0)">Reset</button></div>
+<button onclick="loadCase(2)">Normal traffic</button><button onclick="loadCase(3)">Scheduled dip</button>
+<button onclick="loadCase(4)">Missed peak</button><button onclick="loadCase(0)">Reset</button></div>
 <main><section><textarea aria-label="Snapshot" id="input" rows="25"></textarea></section>
 <section><article><b id="status"></b><h2 id="finding"></h2><div id="detail"></div></article>
 <details open><summary>Evidence and investigation record</summary><pre id="record"></pre></details></section></main>
@@ -25,6 +26,9 @@ async function loadCase(mode){
  const d=await (await fetch('/sample')).json()
  if(mode===1)d.events=d.events.filter(e=>e[1]!=='feed')
  if(mode===2)d.value=101
+ if(mode>=3){
+   d.history=Array.from({length:30},(_,i)=>[37,100,100][(i+(mode===4?1:0))%3])
+ }
  el('input').value=JSON.stringify(d,null,1).replace(/\\[\\s+(\\d+),\\s+"(.*?)",\\s+"(.*?)",\\s+"(.*?)",\\s+"(.*?)"\\s+\\]/g,'[$1,"$2","$3","$4","$5"]')
  run()
 }
@@ -35,7 +39,9 @@ async function run(){
  const r=await res.json()
  el('status').textContent=r.outcome.toUpperCase()+' / '+r.severity
  el('finding').textContent=r.root?r.root.domain+' / '+r.root.chain.join(' -> '):r.missing.join(' ')||'Within baseline tolerance'
- el('detail').textContent=(r.root?r.confidence+' confidence | '+r.root.citations.join(' / ')+' | ':'')+r.usage.tool_calls+' node checks'
+ el('detail').textContent='Expected '+r.signal.baseline+' / observed '+r.signal.observed+
+   (r.signal.period?' | learned cycle '+r.signal.period:'')+' | '+
+   (r.root?r.confidence+' confidence | '+r.root.citations.join(' / ')+' | ':'')+r.usage.tool_calls+' node checks'
  el('record').textContent=JSON.stringify(r,null,2)
 }
 loadCase(0)

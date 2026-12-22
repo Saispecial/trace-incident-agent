@@ -9,11 +9,28 @@ DOMAINS = "schema access capacity network quality sql code quota config dependen
 KINDS = ("change", "error", "healthy", "rejection", "timeout")
 
 
+def baseline_window(series):
+    """Choose a repeating regime by rolling one-step absolute error."""
+    n = len(series)
+    if n < 12:
+        return series, None
+    holdout = range(n//2, n)
+    naive = sum(abs(series[i]-median(series[:i])) for i in holdout)
+    choices = []
+    for period in range(2, min(12, n//6)+1):
+        loss = sum(abs(series[i]-median(series[i-period::-period])) for i in holdout)
+        choices.append((loss, period))
+    loss, period = min(choices)
+    if loss < naive * .5:
+        return series[n-period::-period], period
+    return series, None
+
+
 def investigate(data, budget=32):
     nodes = list(data["parents"])
     target = data["target"]
     ids = {n: f"N{i}" for i, n in enumerate(nodes)}
-    series = data["history"]
+    series, period = baseline_window(data["history"])
     base = median(series)
     noise = median(abs(v - base) for v in series)
     limit = max(3 * 1.4826 * noise, .15 * abs(base), 1e-9)
@@ -25,6 +42,8 @@ def investigate(data, budget=32):
                   severity="none" if delta <= limit else "critical" if delta >= .5*abs(base) else "major",
                   evidence=evidence, investigation=trace, alternatives=candidates,
                   missing=gaps, root=None, confidence="low")
+    if period:
+        report["signal"].update(period=period, phase_samples=len(series))
     queue = [(target, data["time"], [], [])] if delta > limit else []
     seen = set()
     while queue and len(trace) < budget:
