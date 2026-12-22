@@ -1,0 +1,15 @@
+{
+  "target":"board", "time":120, "history":[100,101,99,100,102,100,98], "value":37,
+  "parents":{"board":["transform","gateway"],"transform":["feed"],"gateway":[],"feed":[]},
+  "events":[
+    [118,"board","timeout","dependency","log"],
+    [115,"transform","error","dependency","metric"],
+    [102,"gateway","change","quota","audit"],
+    [109,"gateway","error","quota","log"],
+    [110,"gateway","healthy","quota","test"],
+    [105,"feed","change","schema","audit"],
+    [108,"feed","rejection","schema","log"],
+    [109,"feed","error","schema","test"],
+    [119,"feed","change","config","audit"]
+  ]
+}

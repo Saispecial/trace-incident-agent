@@ -1,0 +1,244 @@
+{
+  "signal": {
+    "node": "N0",
+    "baseline": 100,
+    "deviation": 63,
+    "threshold": 15.0,
+    "observed": 37,
+    "time": 120
+  },
+  "outcome": "incident",
+  "severity": "critical",
+  "evidence": [
+    {
+      "id": "E2",
+      "time": 102,
+      "node": "N2",
+      "kind": "change",
+      "domain": "quota",
+      "source": "audit"
+    },
+    {
+      "id": "E5",
+      "time": 105,
+      "node": "N3",
+      "kind": "change",
+      "domain": "schema",
+      "source": "audit"
+    },
+    {
+      "id": "E6",
+      "time": 108,
+      "node": "N3",
+      "kind": "rejection",
+      "domain": "schema",
+      "source": "log"
+    },
+    {
+      "id": "E3",
+      "time": 109,
+      "node": "N2",
+      "kind": "error",
+      "domain": "quota",
+      "source": "log"
+    },
+    {
+      "id": "E7",
+      "time": 109,
+      "node": "N3",
+      "kind": "error",
+      "domain": "schema",
+      "source": "test"
+    },
+    {
+      "id": "E4",
+      "time": 110,
+      "node": "N2",
+      "kind": "healthy",
+      "domain": "quota",
+      "source": "test"
+    },
+    {
+      "id": "E1",
+      "time": 115,
+      "node": "N1",
+      "kind": "error",
+      "domain": "dependency",
+      "source": "metric"
+    },
+    {
+      "id": "E0",
+      "time": 118,
+      "node": "N0",
+      "kind": "timeout",
+      "domain": "dependency",
+      "source": "log"
+    }
+  ],
+  "investigation": [
+    {
+      "check": "N0",
+      "before": 120,
+      "records": [
+        "E0"
+      ],
+      "purpose": "verify symptom"
+    },
+    {
+      "check": "N2",
+      "before": 118,
+      "records": [
+        "E2",
+        "E3",
+        "E4"
+      ],
+      "purpose": "test upstream propagation"
+    },
+    {
+      "check": "N1",
+      "before": 118,
+      "records": [
+        "E1"
+      ],
+      "purpose": "test upstream propagation"
+    },
+    {
+      "check": "N3",
+      "before": 115,
+      "records": [
+        "E5",
+        "E6",
+        "E7"
+      ],
+      "purpose": "test upstream propagation"
+    }
+  ],
+  "alternatives": [
+    {
+      "node": "N3",
+      "domain": "schema",
+      "score": 7,
+      "chain": [
+        "N3",
+        "N1",
+        "N0"
+      ],
+      "citations": [
+        "E5",
+        "E6",
+        "E1",
+        "E0"
+      ],
+      "counterevidence": [],
+      "corroboration": [
+        "E6",
+        "E7"
+      ]
+    },
+    {
+      "node": "N3",
+      "domain": "schema",
+      "score": 7,
+      "chain": [
+        "N3",
+        "N1",
+        "N0"
+      ],
+      "citations": [
+        "E5",
+        "E7",
+        "E1",
+        "E0"
+      ],
+      "counterevidence": [],
+      "corroboration": [
+        "E6",
+        "E7"
+      ]
+    },
+    {
+      "node": "N1",
+      "domain": "dependency",
+      "score": 2,
+      "chain": [
+        "N1",
+        "N0"
+      ],
+      "citations": [
+        "E1",
+        "E0"
+      ],
+      "counterevidence": [],
+      "corroboration": [
+        "E1"
+      ]
+    },
+    {
+      "node": "N0",
+      "domain": "dependency",
+      "score": 1,
+      "chain": [
+        "N0"
+      ],
+      "citations": [
+        "E0"
+      ],
+      "counterevidence": [],
+      "corroboration": [
+        "E0"
+      ]
+    },
+    {
+      "node": "N2",
+      "domain": "quota",
+      "score": 0,
+      "chain": [
+        "N2",
+        "N0"
+      ],
+      "citations": [
+        "E2",
+        "E3",
+        "E0"
+      ],
+      "counterevidence": [
+        "E4"
+      ],
+      "corroboration": [
+        "E3"
+      ]
+    }
+  ],
+  "missing": [],
+  "root": {
+    "node": "N3",
+    "domain": "schema",
+    "score": 7,
+    "chain": [
+      "N3",
+      "N1",
+      "N0"
+    ],
+    "citations": [
+      "E5",
+      "E6",
+      "E1",
+      "E0"
+    ],
+    "counterevidence": [],
+    "corroboration": [
+      "E6",
+      "E7"
+    ]
+  },
+  "confidence": "high",
+  "usage": {
+    "model": "TRACE symbolic search 1.0",
+    "tokens": 0,
+    "tool_calls": 4,
+    "budget": 32,
+    "external_services": [],
+    "seed": null,
+    "prompts": []
+  }
+}
